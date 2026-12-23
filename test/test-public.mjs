@@ -52,7 +52,7 @@ test('host entry, asset isolation, branding persistence and removal', async t=>{
   method:'POST',headers:{origin:from,cookie,'content-type':'application/json'},body:JSON.stringify(body)
  });
  await start();
- for(const path of ['/','/host/','/host/host.js','/app.js','/health'])assert.equal((await get(path)).status,200);
+ for(const path of ['/','/host/','/host/host.js','/host/certificate.js','/host/certificate.svg','/app.js','/health'])assert.equal((await get(path)).status,200);
  for(const path of ['/server.mjs','/data/cards.json','/images/A01.jpg','/data/images/A01.jpg','/runtime/branding.json','/api/host/state']){
   assert.ok([401,404].includes((await get(path)).status));
  }

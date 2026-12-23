@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#100b42">
   <title>СВОИХ игра · Панель ведущего</title>
   <link rel="stylesheet" href="./host.css">
+  <script defer src="./certificate.js"></script>
   <script defer src="./host.js"></script>
 </head>
 <body>
@@ -81,11 +82,40 @@
       </div>
       <aside>
         <h2>Счёт игроков</h2>
+        <button id="certOpen" aria-haspopup="dialog" aria-controls="certDialog" disabled>Скачать сертификат</button>
         <div id="players"></div>
       </aside>
     </div>
     <footer><button id="reset">Сбросить игру</button></footer>
   </main>
+  <dialog id="certDialog" aria-labelledby="certTitle">
+    <div class="cert-heading">
+      <h2 id="certTitle">Сертификат победителя</h2>
+      <button id="certClose" aria-label="Закрыть" autofocus>×</button>
+    </div>
+    <div class="cert-layout">
+      <div class="cert-sheet">
+        <canvas id="certPreview" role="img" aria-label="Предпросмотр сертификата" hidden></canvas>
+        <p id="certHint"></p>
+      </div>
+      <div class="cert-fields">
+        <label>Победитель<select id="certLeader"></select></label>
+        <div class="cert-meta"><strong id="certScore"></strong><span id="certDate"></span></div>
+        <label>Приз <small>до 90 символов</small>
+          <input id="certPrize" maxlength="90" autocomplete="off" placeholder="Необязательно">
+        </label>
+        <label>Примечание <small>до 250 символов</small>
+          <textarea id="certNote" maxlength="250" rows="3" autocomplete="off" placeholder="Необязательно"></textarea>
+        </label>
+        <p class="hint">Звёздочки добавятся автоматически.</p>
+        <div class="actions">
+          <button id="certPdf" class="pink" disabled>Скачать PDF · A4</button>
+          <button id="certPng" disabled>Скачать PNG</button>
+        </div>
+        <p id="certStatus" role="status"></p>
+      </div>
+    </div>
+  </dialog>
   <dialog id="card" aria-labelledby="label" aria-describedby="question">
     <h2 id="label"></h2>
     <div class="buzz-panel">

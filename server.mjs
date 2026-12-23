@@ -308,7 +308,12 @@ function validHost(req){
 function hostSnapshot(){
  const {players,board,current}=snapshot({id:null});
  if(current){current.answer=active.answer;current.revealed=shown}
- return {players,stage,board,current,revision,
+ // Keep the final score available when a ranked player leaves before the award.
+ const now=Date.now();
+ const certificatePlayers=Array.from(sessions.values())
+  .filter(p=>online(p,now)||p.reached100)
+  .map(({id,name,score})=>({id,name,score}));
+ return {players,certificatePlayers,stage,board,current,revision,
   championQuestions:Array.from(championCards.values(),({id,question,answer,category,label,points,pool,kind})=>({
    id,question,answer,category,label,points,pool,kind,used:playedExtras.has(id)
   })),
@@ -482,9 +487,10 @@ const assets=new Map([
  ['/', 'web/index.html'], ['/index.html','web/index.html'], ['/app.js','web/app.js'],
  ['/chase.js','web/chase.js'], ['/style.css','web/style.css'],
  ['/host/','host/index.html'], ['/host/index.html','host/index.html'],
+ ['/host/certificate.js','host/certificate.js'], ['/host/certificate.svg','host/certificate.svg'],
  ['/host/host.js','host/host.js'], ['/host/host.css','host/host.css']
 ]);
-const contentTypes={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const contentTypes={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
 async function request(req,res){
  res.setHeader('X-Content-Type-Options','nosniff');
  res.setHeader('Referrer-Policy','no-referrer');

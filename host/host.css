@@ -33,7 +33,7 @@ button:enabled:active { transform:translateY(2px) }
   color:#ffdc48; font:italic 1000 30px Arial,sans-serif;
   text-transform:uppercase; letter-spacing:-1px; text-shadow:0 3px #873769;
 }
-#login,aside,#card,header,#stage {
+#login,aside,#card,#certDialog,header,#stage {
   background:#19104cf7; border:1px solid #8074ed; border-radius:22px;
   box-shadow:0 6px 0 #100736,0 16px 36px #10073655;
 }
@@ -111,7 +111,7 @@ footer { margin-top:28px; text-align:right }
 #reset,.minus { color:#ffd3e1; background:#651d50 }
 .plus { color:#a4ffef; background:#115461 }
 #card { width:min(680px,96%); max-height:94dvh; padding:clamp(14px,3vw,28px); color:white }
-#card::backdrop { background:#070323d9 }
+#card::backdrop,#certDialog::backdrop { background:#070323d9 }
 #label { color:#ffea7a }
 .buzz-panel {
   position:sticky; top:0; z-index:1; margin-top:12px;
@@ -195,3 +195,40 @@ section h3 { color:#97ffeb; margin-bottom:4px }
 #brandingFields input { display:block; margin:7px 0 0 }
 #logoPreview { width:108px; height:60px; object-fit:contain }
 #brandingStatus:not(:empty) { margin-top:12px }
+
+#certOpen {
+  width:calc(100% - 24px); margin:12px; color:#21144f;
+  background:linear-gradient(#ffec87,#ffc733); box-shadow:inset 0 -4px #df8b23;
+}
+#certDialog {
+  width:min(1190px,96%); max-width:96%; max-height:95dvh; color:white;
+  padding:clamp(14px,2vw,26px); overscroll-behavior:contain;
+}
+.cert-heading,.cert-meta { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.cert-heading { margin-bottom:16px; color:#ffea7a }
+.cert-heading h2 { font-size:clamp(19px,2.2vw,28px) }
+#certClose { flex:none; width:46px; padding:0; font-size:28px; color:white }
+.cert-layout { display:grid; grid-template-columns:minmax(0,1fr) 345px; gap:clamp(14px,2vw,26px); align-items:center }
+.cert-sheet {
+  display:grid; place-items:center; background:#11093b; aspect-ratio:2880/2036;
+  border-radius:8px; overflow:hidden; text-align:center; color:#ded8ff;
+}
+#certHint { padding:16px }
+#certPreview { display:block; width:100%; height:auto }
+.cert-fields,.cert-sheet { min-width:0 }
+.cert-fields small { float:right; color:#c5bce9; font-weight:400 }
+.cert-meta { margin:8px 0 18px; flex-wrap:wrap; color:#97ffeb; font-size:15px }
+.cert-fields input,#certNote { display:block; margin:6px 0 12px; color:white }
+#certLeader { text-overflow:ellipsis; opacity:1 }
+#certNote {
+  width:100%; padding:10px 16px; border-radius:12px; border:1px solid #968bff;
+  font:inherit; background:#11093b; resize:vertical; margin-bottom:0;
+}
+.cert-fields ::placeholder { color:#aca5cf }
+.cert-fields .actions { margin:18px 0 0; gap:8px }
+.cert-fields button { padding-inline:10px }
+#certStatus:not(:empty) { margin-top:10px; color:#ffc1d8 }
+@media(max-width:810px) {
+  .cert-layout { grid-template-columns:minmax(0,1fr) }
+  .cert-sheet { width:min(100%,60dvh); justify-self:center }
+}

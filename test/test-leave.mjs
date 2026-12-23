@@ -97,6 +97,9 @@ test('leave releases the turn, preserves earned places and supports rejoining un
   await act('score', {round, playerId:second.id, delta:100});
   await leave(second);
   await check(second, 100, false);
+  assert.deepEqual((await hostState()).certificatePlayers.find(p=>p.id===second.id),
+    {id:second.id,name:second.name,score:100});
+  assert.ok(!('certificatePlayers' in await state(observer)));
   assert.equal((await request('join', null, {name:second.name})).status, 409);
   const back = await enter(second.name, second);
   await check(back, 100, true);

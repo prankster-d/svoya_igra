@@ -30,6 +30,7 @@ function lock() {
     $("login").querySelector("button").disabled = busy;
     for (const b of document.querySelectorAll("#room button, #card button")) {
         b.disabled = busy || (!connected && !["logout","leave"].includes(b.id)) || b.matches(".used,.active") ||
+            (b.id==="certOpen" && !certLeaders.length) ||
             (b.id==="closeCard" && (!state?.current?.revealed || Date.now()<allowCloseAt)) ||
             (b.id==="start" && !state?.stage.selected.length) ||
             (b.id==="winnerOpen" && (!$("winnerPlayer").value || !$("winnerQuestions").querySelector(":checked"))) ||
@@ -38,6 +39,7 @@ function lock() {
             (b.matches(".plus,.minus") && !canScore(b.parentElement.dataset.player));
         if (b.form && dialog.contains(b.form) && !b.form.querySelector("select").value) b.disabled = true;
     }
+    lockCertificate();
 }
 function signedOut(message) {
     clearTimeout(timer);
@@ -45,6 +47,8 @@ function signedOut(message) {
     events = null;
     pending = connected = false;
     state = null;
+    certLeaders = [];
+    closeCertificate();
     closeWinnerPanel();
     closeFinalistsPanel();
     $("finalistsPlayers").replaceChildren();
@@ -237,6 +241,113 @@ function options(id,items,reset=false) {
 function playersFor(id,players,reset) {
     options(id,[["","Выбери игрока"],...players.map(p=>[p.id,p.name+" · "+p.score])],reset);
 }
+const certDialog = $("certDialog"), certLeader = $("certLeader");
+let certLeaders = [], certVersion = 0, certTimer, certDraft, certReady = false, certSaving = false;
+function lockCertificate() {
+    $("certPdf").disabled = $("certPng").disabled = !connected || !certReady || certSaving;
+    if (!connected && certDialog.open) $("certStatus").textContent = "Нет связи. Ждём обновления счёта…";
+}
+function closeCertificate() {
+    certDialog.close();
+    clearTimeout(certTimer);
+    certVersion++;
+    certDraft = null;
+    certReady = false;
+    certLeader.replaceChildren();
+    $("certPrize").value = $("certNote").value = "";
+    const canvas = $("certPreview").cloneNode(false);
+    canvas.hidden = true;
+    canvas.width = canvas.height = 0;
+    $("certPreview").replaceWith(canvas);
+    for (const id of ["certStatus","certDate","certScore","certHint"]) $(id).textContent = "";
+    lockCertificate();
+}
+function drawCertificate(players) {
+    const best = Math.max(...players.map(p=>p.score));
+    const leaders = players.filter(p=>p.score===best).map(({id,name,score})=>({id:String(id),name,score}))
+        .sort((a,b)=>a.id.localeCompare(b.id));
+    const changed = JSON.stringify(leaders)!==JSON.stringify(certLeaders);
+    certLeaders = leaders;
+    if (!certDialog.open) return;
+    if (changed) populateCertificate();
+    else updateCertificate();
+}
+function populateCertificate() {
+    const choices = certLeaders.map(p=>[p.id,p.name]);
+    if (choices.length!==1) choices.unshift(["",choices.length?"Выбери победителя":"Нет игроков"]);
+    options("certLeader",choices,true);
+    certLeader.disabled = certLeaders.length<2;
+    updateCertificate();
+}
+function updateCertificate() {
+    const leader = certLeaders.find(p=>p.id===certLeader.value);
+    const date = new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+    const draft = leader && {...leader,date,prize:$("certPrize").value.trim(),note:$("certNote").value.trim()};
+    if (draft && JSON.stringify(draft)===JSON.stringify(certDraft)) return;
+    clearTimeout(certTimer);
+    const version = ++certVersion;
+    certDraft = draft;
+    certReady = false;
+    lockCertificate();
+    $("certDate").textContent = date;
+    $("certScore").textContent = certLeaders.length ? certLeaders[0].score+" б." : "";
+    $("certStatus").textContent = "";
+    const hint = $("certHint");
+    if (!draft || $("certPreview").hidden || draft.id!==$("certPreview").dataset.player) {
+        $("certPreview").hidden = true;
+        hint.hidden = false;
+        hint.textContent = draft ? "Готовим сертификат…" :
+            certLeaders.length ? "У лидеров поровну баллов. Выбери победителя." : "Нет игроков для выдачи сертификата.";
+    }
+    if (!draft) return;
+    // A slow font or image load must never overwrite a more recent preview.
+    certTimer = setTimeout(async ()=>{
+        const canvas = $("certPreview").cloneNode(false);
+        try {
+            await window.QuizCertificate.render(canvas,draft);
+            if (version!==certVersion) return;
+            canvas.dataset.player = draft.id;
+            canvas.hidden = false;
+            $("certPreview").replaceWith(canvas);
+            hint.hidden = true;
+            certReady = true;
+            lockCertificate();
+        } catch {
+            if (version!==certVersion) return;
+            $("certPreview").hidden = true;
+            hint.hidden = false;
+            hint.textContent = "Не удалось подготовить сертификат.";
+            $("certStatus").textContent = "Закрой окно и попробуй ещё раз.";
+        }
+    },100);
+}
+async function saveCertificate(format) {
+    updateCertificate();
+    if (!connected || !certReady || certSaving) return;
+    certSaving = true;
+    lockCertificate();
+    const draft = certDraft;
+    $("certStatus").textContent = "";
+    try {
+        await window.QuizCertificate.download($("certPreview"),format,draft.name);
+    } catch {
+        if (draft===certDraft) $("certStatus").textContent = "Не удалось скачать файл. Попробуй ещё раз.";
+    } finally {
+        certSaving = false;
+        lockCertificate();
+    }
+}
+$("certOpen").onclick = ()=>{
+    certDialog.showModal();
+    certDialog.scrollTop = 0;
+    populateCertificate();
+    if (certLeaders.length>1) certLeader.focus({preventScroll:true});
+};
+$("certClose").onclick = closeCertificate;
+certDialog.oncancel = e=>{ e.preventDefault(); closeCertificate(); };
+certLeader.onchange = $("certNote").oninput = $("certPrize").oninput = updateCertificate;
+$("certPdf").onclick = ()=>saveCertificate("pdf");
+$("certPng").onclick = ()=>saveCertificate("png");
 function updateStake() {
     if(state.current.allIn) {
         const p=state.players.find(p=>p.id===$("recipient").value);
@@ -473,10 +584,13 @@ function drawExtras(data) {
 function draw(data) {
     drawExtras(data);
     const old = state;
+    if (!connected && certDialog.open) $("certStatus").textContent = "";
     connected = true;
     $("login").hidden = true;
     $("room").hidden = false;
     const players = data.players.filter(p=>p.online !== false);
+    if (data.current && certDialog.open) closeCertificate();
+    drawCertificate(data.certificatePlayers ?? data.players);
     $("status").textContent = "В сети · "+players.length;
     const q = data.current, changed = old?.current?.id !== q?.id || old?.current?.round !== q?.round;
     const online = new Set(players.map(p=>p.id));
