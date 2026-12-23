@@ -1,0 +1,197 @@
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body {
+  margin:0; min-height:100svh; color:white; background:#100b42;
+  font:600 17px/1.35 "Segoe UI",Arial,sans-serif; overflow-wrap:anywhere;
+}
+body::before {
+  content:""; position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(circle at 42px 47px,#fffc 1px,transparent 1.6px) 0 0 / 161px 113px,
+    radial-gradient(circle at 12px 16px,#ffffff80 1px,transparent 2px) 0 0 / 119px 153px,
+    radial-gradient(ellipse at 0 0,#24fbe34d,transparent 42%),
+    radial-gradient(ellipse at 100% 90%,#ee80e455,transparent 50%),
+    linear-gradient(#0b0633,#3326aa 68%,#171057);
+}
+h1,h2,h3,p { margin:0 }
+h1,h2 { font-size:20px }
+h3,label { font-size:16px; color:#ded8ff }
+button,input {
+  min-width:0; min-height:46px; padding:10px 16px; border:0; border-radius:12px;
+  color:inherit; font:inherit; background:#44308f;
+}
+button { cursor:pointer; font-weight:700 }
+button:disabled { opacity:.65; cursor:default }
+@media (hover:hover) { button:enabled:hover { filter:brightness(1.2) } }
+button:enabled:active { transform:translateY(2px) }
+:focus-visible { outline:3px solid #fff099; outline-offset:2px }
+.pink {
+  background:linear-gradient(#ef3179,#bc055b);
+  box-shadow:inset 0 -4px #97034b,inset 0 2px #ff94c7; text-shadow:0 1px 3px #800437;
+}
+.brand {
+  color:#ffdc48; font:italic 1000 30px Arial,sans-serif;
+  text-transform:uppercase; letter-spacing:-1px; text-shadow:0 3px #873769;
+}
+#login,aside,#card,header,#stage {
+  background:#19104cf7; border:1px solid #8074ed; border-radius:22px;
+  box-shadow:0 6px 0 #100736,0 16px 36px #10073655;
+}
+body:has(#login:not([hidden])) { display:grid; place-items:center; padding:24px 14px }
+#login { width:min(100%,410px); padding:clamp(22px,5vw,40px); text-align:center }
+#login .brand { font-size:44px }
+#login h1 { margin:6px 0 30px }
+label { display:block; text-align:left }
+input { background:#11093b; border:1px solid #968bff; margin:7px 0 16px }
+#login button,input { width:100%; min-height:52px }
+#error { color:#ffc1d8; margin-top:14px }
+#room { width:min(1340px,95%); margin:auto; padding:24px 0 }
+header,.person,.actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header { padding:12px 16px; margin-bottom:24px }
+#status { margin-left:auto; color:#97ffeb; font-size:15px }
+#notice { padding:12px; background:#150c49; border-radius:12px; margin-bottom:16px }
+#error:empty,#notice:empty { display:none }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) 270px; align-items:start; gap:20px }
+.game { min-width:0 }
+#stage { padding:clamp(14px,2vw,24px) }
+.stage-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap }
+.stage-head h2 { color:#ffea7a; font-size:clamp(21px,2.4vw,30px) }
+.stage-head button { min-height:52px; padding-inline:26px }
+.stage-head>div { margin-right:auto }
+.stage-head button[aria-expanded=true] { background:#104459; color:#bafff3; box-shadow:inset 0 0 0 2px #97ffeb }
+#winnerPanel,#finalistsPanel { margin-top:16px; padding-top:16px; border-top:1px solid #ffffff35 }
+:is(#winnerQuestions,#finalistsQuestions,#finalistsPlayers) { display:grid; gap:8px }
+:is(#winnerQuestions,#finalistsQuestions,#finalistsPlayers) label { display:flex; gap:12px; padding:14px; background:#291d65; border-radius:12px; cursor:pointer; color:white }
+:is(#winnerQuestions,#finalistsQuestions,#finalistsPlayers) label:has(:checked) { box-shadow:inset 0 0 0 2px #97ffeb; background:#104459 }
+:is(#winnerQuestions,#finalistsQuestions,#finalistsPlayers) input { width:20px; min-height:20px; height:20px; flex:none; accent-color:#97ffeb }
+:is(#winnerQuestions,#finalistsQuestions,#finalistsPlayers) small { display:block; color:#ffea7a; margin-top:6px; font-size:15px }
+#winnerActions label { min-width:0 }
+#winnerPlayer { width:100% }
+#finalistsPlayers { grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); margin:8px 0 16px }
+#finalistsPlayers label { align-items:center; padding:12px }
+#finalistsPanel input:is([type=checkbox],[type=radio]) { margin:0 }
+#finalistsQuestions { max-height:36dvh; overflow:auto; padding:4px; margin-bottom:14px }
+#finalistsQuestions:empty { display:none }
+#finalistsQuestions strong { display:block; color:#97ffeb; font-size:15px; margin-bottom:4px }
+#topics {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
+  gap:10px; margin-top:12px; max-height:55dvh; overflow:auto; padding:6px;
+}
+#filter { display:flex; align-items:center; gap:12px; margin-top:16px }
+#filter input { flex:1; margin:0 }
+#filter .hint { margin:0; max-width:38% }
+#topics button::after { content:attr(data-count); color:#ffea7a; margin-left:auto }
+#topics button {
+  display:flex; align-items:center; gap:12px; text-align:left; min-height:60px;
+  border:1px solid #7663d8; background:linear-gradient(145deg,#4431a8,#302175);
+}
+#topics button::before {
+  content:""; display:grid; place-items:center; flex:none; width:22px; height:22px;
+  border-radius:7px; background:#1b104f; box-shadow:inset 0 0 0 1px #978bea;
+}
+#topics [aria-pressed=true] { border-color:#97ffeb; background:#104459; color:#bafff3 }
+#topics [aria-pressed=true]::before { content:"✓"; background:#97ffeb; color:#102948; box-shadow:none }
+#grid { display:grid; gap:12px; margin-top:20px }
+.row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr)); gap:8px }
+.row>* { display:grid; place-items:center; min-width:0; text-align:center; padding:6px }
+.row>div { grid-column:1/-1; justify-items:start; padding:8px 14px; background:#160e49; border-radius:12px }
+.row button {
+  min-height:clamp(56px,9vh,94px); color:#ffea7a; font-size:clamp(19px,2vw,30px);
+  font-weight:900; background:linear-gradient(#4936c9,#2b1d92);
+  box-shadow:inset 0 2px #786eff,0 4px #100736;
+}
+.row .used { background:#140e41; color:#aca5df; box-shadow:none; text-decoration:line-through }
+.row .active { background:#ffe67b; color:#190d49; opacity:1; text-decoration:none }
+aside { overflow:hidden }
+aside h2 { background:#302175; padding:14px 16px }
+.person { padding:12px 16px; border-top:1px solid #483c86; gap:8px }
+.person span { flex:1; min-width:4em }
+strong { color:#ffea7a; font-variant-numeric:tabular-nums }
+footer { margin-top:28px; text-align:right }
+#reset,.minus { color:#ffd3e1; background:#651d50 }
+.plus { color:#a4ffef; background:#115461 }
+#card { width:min(680px,96%); max-height:94dvh; padding:clamp(14px,3vw,28px); color:white }
+#card::backdrop { background:#070323d9 }
+#label { color:#ffea7a }
+.buzz-panel {
+  position:sticky; top:0; z-index:1; margin-top:12px;
+  border-radius:12px; background:#302175;
+}
+#buzz {
+  padding:10px 14px;
+  background:#302175; color:#ded8ff; border-radius:12px; text-align:center;
+}
+#buzz.winner { background:#ffdf53; color:#19104c; font-weight:800 }
+#buzz bdi { font-size:clamp(22px,4vw,30px); font-weight:900 }
+.buzz-time { white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:800 }
+#buzzHistory .buzz-time { color:#97ffeb }
+#buzzHistory {
+  margin:0; padding:6px 12px; max-height:clamp(42px,14dvh,120px); list-style:none;
+  overflow-y:auto; line-height:1.65; font-variant-numeric:tabular-nums;
+}
+#award .winner span { color:#ffdf53 }
+#award .winner { background:#ffdf5312; border-color:#ffdf53 }
+#question { margin:16px 0; font-size:clamp(19px,2vw,23px); white-space:pre-line }
+#card img { display:block; max-width:100%; max-height:50vh; margin:12px auto; border-radius:10px }
+
+#condition,#effect,#outcome { white-space:pre-line; margin-top:12px; color:#ffea7a }
+#condition:empty,#effect:empty,#outcome:empty { display:none }
+#hint,#begin { margin-top:12px }
+.controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:16px 0 }
+.controls label { flex:1 1 160px; min-width:0 }
+.controls button { flex:1 1 145px; min-height:52px }
+.controls input,select {
+  color:white; font:inherit; min-height:52px; width:100%; margin:6px 0 0; padding:10px;
+  background:#11093b; border:1px solid #968bff; border-radius:12px;
+}
+.person small { flex-basis:100%; color:#97ffeb }
+section { background:#103d54; padding:14px; border-radius:14px }
+section h3 { color:#97ffeb; margin-bottom:4px }
+#answer { white-space:pre-line }
+.actions { margin:16px 0 22px }
+.actions button { flex:auto }
+#award { margin-top:8px }
+#award .person { padding:8px 0; flex-wrap:nowrap }
+#award .person span { min-width:0 }
+#award .answered { display:block; color:#ded8ff }
+#award button { min-width:48px }
+#award button:disabled { opacity:.4 }
+.hint { margin-top:6px; font-size:15px; color:#ded8ff }
+@media(max-width:940px) {
+  .layout { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:660px) {
+  #room { padding:12px 0 }
+  header { gap:8px; padding:10px; margin-bottom:16px }
+  header .brand { font-size:22px }
+  header h1 { font-size:16px; flex:1 }
+  #logout { font-size:15px; padding:8px 10px }
+  #status { order:1; width:100% }
+  #status:empty { display:none }
+  .stage-head button { width:100% }
+  #topics { margin-top:14px; gap:8px }
+  #topics button { min-height:50px; font-size:16px; padding:10px 12px }
+  .row { grid-template-columns:repeat(auto-fit,minmax(68px,1fr)); gap:7px }
+  .row>div { grid-column:1/-1; justify-items:start; padding:6px 12px; font-size:16px }
+  .row button { min-height:48px; padding:2px; font-size:clamp(16px,5vw,21px) }
+  .actions { gap:8px }
+  #award button { padding:8px }
+  #award .person { flex-wrap:wrap }
+  #award .person span { flex-basis:100% }
+  #award button { flex:1 }
+  .controls>* { flex-basis:100% }
+}
+
+#extraPools{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff24}
+#extraPools>div{display:grid;grid-template-columns:115px minmax(0,1fr) auto;align-items:center;gap:12px;margin:10px 0}
+#extraPools select{width:100%;min-width:0;text-overflow:ellipsis}
+#extraPools strong{color:#ffda83}
+
+#login a { display:inline-block; color:#ded8ff; margin-top:20px }
+#brandingPanel { background:#19104cf7; border:1px solid #8074ed; border-radius:18px; margin-bottom:20px; padding:12px 18px }
+#brandingPanel summary { cursor:pointer; color:#97ffeb; padding:4px 0 }
+#brandingFields { border:0; padding:14px 0 0; margin:0; min-width:0; display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+#brandingFields label { flex:1 1 280px; min-width:0 }
+#brandingFields input { display:block; margin:7px 0 0 }
+#logoPreview { width:108px; height:60px; object-fit:contain }
+#brandingStatus:not(:empty) { margin-top:12px }

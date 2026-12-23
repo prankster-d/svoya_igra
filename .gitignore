@@ -1,0 +1,11 @@
+runtime/
+node_modules/
+.env
+.env.*
+*.log
+*.pem
+*.key
+*.pfx
+.DS_Store
+Thumbs.db
+coverage/

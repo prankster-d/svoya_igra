@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b42">
+  <title>СВОИХ игра · Панель ведущего</title>
+  <link rel="stylesheet" href="./host.css">
+  <script defer src="./host.js"></script>
+</head>
+<body>
+  <form id="login" method="post" aria-labelledby="title">
+    <b class="brand">СВОИХ игра</b>
+    <h1 id="title">Панель ведущего</h1>
+    <button type="submit" class="pink">Я ведущий</button>
+    <a href="/">К игрокам</a>
+    <p id="error" role="alert"></p>
+  </form>
+  <main id="room" hidden>
+    <header>
+      <b class="brand">СВОИХ игра</b>
+      <h1>Панель ведущего</h1>
+      <span id="status" role="status"></span>
+      <button id="logout">Выйти</button>
+    </header>
+    <details id="brandingPanel">
+      <summary>Оформление входа игроков</summary>
+      <form id="branding">
+        <fieldset id="brandingFields" disabled>
+          <label>Название компании<input id="companyName" maxlength="80" autocomplete="off" placeholder="Необязательно"></label>
+          <label>Логотип (PNG или JPEG)<input type="file" id="logoFile" accept="image/png,image/jpeg"></label>
+          <img id="logoPreview" alt="Логотип компании" hidden>
+          <button id="removeLogo" type="button" hidden>Удалить логотип</button>
+          <button id="saveBranding" type="submit" class="pink">Сохранить</button>
+        </fieldset>
+        <p id="brandingStatus" role="status"></p>
+      </form>
+    </details>
+    <p id="notice" role="status"></p>
+    <div class="layout">
+      <div class="game">
+        <div id="stage">
+          <div class="stage-head">
+            <div>
+              <h2 id="stageTitle"></h2>
+              <p class="hint" id="stageHint" role="status"></p>
+            </div>
+            <button id="prepare" class="pink" hidden></button>
+            <button id="start" class="pink" hidden>Начать раунд</button>
+            <button id="winnerToggle" aria-expanded="false" aria-controls="winnerPanel" hidden>Вопрос победителю</button>
+            <button id="finalistsToggle" aria-expanded="false" aria-controls="finalistsPanel" hidden>Финал для победителей</button>
+          </div>
+          <form id="winnerPanel" hidden>
+            <div id="winnerQuestions" role="radiogroup" aria-label="Вопросы победителю"></div>
+            <div class="controls" id="winnerActions">
+              <label>Кто отвечает<select id="winnerPlayer" required></select></label>
+              <button id="winnerOpen" class="pink">Показать вопрос победителю</button>
+            </div>
+            <p id="winnerHint" class="hint" role="status"></p>
+          </form>
+          <form id="finalistsPanel" hidden>
+            <h3 id="finalistsTitle">Кто отвечает</h3>
+            <div id="finalistsPlayers" role="group" aria-labelledby="finalistsTitle"></div>
+            <label>Вопросы победителю и резерв
+              <input type="search" id="finalistsSearch" placeholder="Код, тема или текст вопроса" autocomplete="off">
+            </label>
+            <div id="finalistsQuestions" role="radiogroup" aria-label="Вопрос для финалистов"></div>
+            <div class="actions">
+              <button id="finalistsOpen" class="pink" disabled>Показать вопрос финалистам</button>
+              <p id="finalistsHint" class="hint" role="status"></p>
+            </div>
+          </form>
+          <div id="filter" hidden>
+            <input type="search" id="search" aria-label="Поиск по темам" placeholder="Поиск по темам" autocomplete="off">
+            <span class="hint" id="found" role="status"></span>
+          </div>
+          <div id="topics" role="group" aria-label="Выбор тем" hidden></div>
+        </div>
+        <div id="grid" role="group" aria-label="Темы и вопросы" hidden></div>
+        <section id="extraPools" aria-label="Дополнительные карточки" hidden></section>
+      </div>
+      <aside>
+        <h2>Счёт игроков</h2>
+        <div id="players"></div>
+      </aside>
+    </div>
+    <footer><button id="reset">Сбросить игру</button></footer>
+  </main>
+  <dialog id="card" aria-labelledby="label" aria-describedby="question">
+    <h2 id="label"></h2>
+    <div class="buzz-panel">
+      <p id="buzz" role="status" aria-atomic="true"></p>
+      <ol id="buzzHistory" aria-label="История принятых нажатий" hidden></ol>
+    </div>
+    <p id="condition"></p>
+    <form id="assign" class="controls" hidden>
+      <label>Кому передать вопрос<select id="recipient" required></select></label>
+      <label>Ставка по условию<input id="stake" type="number" min="0" max="10000000" required inputmode="numeric"></label>
+      <label hidden>Ставка по условию<select id="stakes"></select></label>
+      <button class="pink">Передать вопрос</button>
+    </form>
+    <button class="pink" id="begin" hidden>Ставки записаны · Открыть вопрос</button>
+    <p id="question"></p>
+    <img id="picture" alt="Иллюстрация к вопросу" hidden>
+    <div id="extras"></div>
+    <section>
+      <h3>Правильный ответ</h3>
+      <p id="answer"></p>
+      <div id="answerImages"></div>
+      <p id="effect"></p>
+    </section>
+    <form id="apply" class="controls" hidden>
+      <label>Игрок<select id="actor" required></select></label>
+      <label id="targetLabel">Второй игрок<select id="target"></select></label>
+      <label id="amountLabel">Сумма<input id="amount" type="number" min="0" max="10000000" inputmode="numeric"></label>
+      <label hidden>Выбор<select id="choice"></select></label>
+      <button class="pink">Применить</button>
+    </form>
+    <p id="outcome" role="status"></p>
+    <button id="hint" hidden>Показать подсказку</button>
+    <div class="actions">
+      <button class="pink" id="reveal">Показать ответ игрокам</button>
+      <button id="closeCard">Закрыть вопрос</button>
+    </div>
+    <h3 id="scoreTitle">Оценка ответа</h3>
+    <p class="hint" id="scoreHint"></p>
+    <div id="award"></div>
+    <form id="adjust" class="controls" hidden>
+      <label>Поправка к счёту<select id="adjustPlayer" required></select></label>
+      <label>Баллы со знаком<input id="delta" type="text" pattern="[+\-]?[0-9]+" placeholder="+500 или -500" required></label>
+      <button>Изменить счёт</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,10 @@
+*
+!server.mjs
+!host/
+!host/*
+!web/
+!web/*
+!data/
+!data/cards.json
+!data/images/
+!data/images/*.jpg
